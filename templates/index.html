@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>అగ్రివాయిస్ ప్రో</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;700&family=Noto+Sans+Devanagari:wght@400;700&family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="main-container">
+    <header>
+      <div class="header-left">
+        <h1 class="project-title" data-i18n="projectTitle">అగ్రివాయిస్ ప్రో</h1>
+        <h2 class="project-caption" data-i18n="projectCaption">ఏఐ ఆధారిత వ్యవసాయ సహాయకుడు</h2>
+      </div>
+      <div class="lang-select">
+        <span data-i18n="selectLanguage">భాషను ఎంచుకోండి:</span>
+        <label><input type="radio" name="lang" value="తెలుగు" checked> తెలుగు</label>
+        <label><input type="radio" name="lang" value="English"> English</label>
+        <label><input type="radio" name="lang" value="हिन्दी"> हिन्दी</label>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="weather" data-i18n="weatherTab">వాతావరణం</button>
+      <button class="tab-btn" data-tab="crop" data-i18n="cropTab">పంట సూచన</button>
+      <button class="tab-btn" data-tab="scheme" data-i18n="schemeTab">పథకాలు</button>
+      <button class="tab-btn" data-tab="pest" data-i18n="pestTab">పురుగు నిర్వహణ</button>
+    </nav>
+
+    <section class="tab-content" id="weather" style="display:block;">
+      <div class="weather-header">
+        <span id="weather-icon" class="weather-icon">☀️</span>
+        <h3 data-i18n="weatherHeading">వాతావరణ సూచన</h3>
+      </div>
+      <input type="text" id="weather_loc" data-i18n-placeholder="weatherPlaceholder" placeholder="గ్రామం లేదా నగరం పేరు నమోదు చేయండి">
+      <button class="action-btn" type="button" onclick="getWeather()" data-i18n="weatherButton">వాతావరణం పొందండి</button>
+      <div id="weather_output"></div>
+      <audio id="weather_audio" controls style="display:none"></audio>
+    </section>
+
+    <section class="tab-content" id="crop">
+      <h3 data-i18n="cropHeading">పంట సిఫార్సు</h3>
+      <div class="crop-inputs">
+        <input type="number" id="n" data-i18n-placeholder="nitrogen" placeholder="నైట్రోజన్ (N)">
+        <input type="number" id="p" data-i18n-placeholder="phosphorus" placeholder="ఫాస్ఫరస్ (P)">
+        <input type="number" id="k" data-i18n-placeholder="potassium" placeholder="పోటాషియం (K)">
+        <input type="number" step="0.1" id="temp" data-i18n-placeholder="temperature" placeholder="ఉష్ణోగ్రత (°C)">
+        <input type="number" step="0.1" id="hum" data-i18n-placeholder="humidity" placeholder="తేమ (%)">
+        <input type="number" step="0.1" id="ph" data-i18n-placeholder="phLevel" placeholder="పిహెచ్ స్థాయి">
+        <input type="number" step="0.1" id="rain" data-i18n-placeholder="rainfall" placeholder="వర్షపాతం (మి.మీ)">
+      </div>
+      <button class="action-btn" type="button" onclick="getCrop()" data-i18n="cropButton">సిఫార్సు పొందండి</button>
+      <div id="crop_output"></div>
+      <audio id="crop_audio" controls style="display:none"></audio>
+    </section>
+
+    <section class="tab-content" id="scheme">
+      <h3 data-i18n="schemeHeading">ప్రభుత్వ పథకాలు</h3>
+      <input type="text" id="scheme_q" data-i18n-placeholder="schemePlaceholder" placeholder="ఏదైనా పథకం గురించి అడగండి">
+      <button class="action-btn" type="button" onclick="getScheme()" data-i18n="schemeButton">సమాచారం పొందండి</button>
+      <div id="scheme_output"></div>
+      <audio id="scheme_audio" controls style="display:none"></audio>
+    </section>
+
+    <section class="tab-content" id="pest">
+      <h3 data-i18n="pestHeading">పురుగు నిర్వహణ</h3>
+      <input type="text" id="pest_crop" data-i18n-placeholder="pestCropPlaceholder" placeholder="పంట పేరు">
+      <input type="number" step="0.1" id="pest_area" data-i18n-placeholder="pestAreaPlaceholder" placeholder="హెక్టార్లలో విస్తీర్ణం">
+      <button class="action-btn" type="button" onclick="getPest()" data-i18n="pestButton">ప్రణాళిక పొందండి</button>
+      <div id="pest_output"></div>
+      <audio id="pest_audio" controls style="display:none"></audio>
+    </section>
+  </div>
+
+  <script>
+    const translations = {
+      "తెలుగు": {
+        htmlLang: "te",
+        pageTitle: "అగ్రివాయిస్ ప్రో",
+        projectTitle: "అగ్రివాయిస్ ప్రో",
+        projectCaption: "ఏఐ ఆధారిత వ్యవసాయ సహాయకుడు",
+        selectLanguage: "భాషను ఎంచుకోండి:",
+        weatherTab: "వాతావరణం",
+        cropTab: "పంట సూచన",
+        schemeTab: "పథకాలు",
+        pestTab: "పురుగు నిర్వహణ",
+        weatherHeading: "వాతావరణ సూచన",
+        cropHeading: "పంట సిఫార్సు",
+        schemeHeading: "ప్రభుత్వ పథకాలు",
+        pestHeading: "పురుగు నిర్వహణ",
+        weatherPlaceholder: "గ్రామం లేదా నగరం పేరు నమోదు చేయండి",
+        weatherButton: "వాతావరణం పొందండి",
+        nitrogen: "నైట్రోజన్ (N)",
+        phosphorus: "ఫాస్ఫరస్ (P)",
+        potassium: "పోటాషియం (K)",
+        temperature: "ఉష్ణోగ్రత (°C)",
+        humidity: "తేమ (%)",
+        phLevel: "పిహెచ్ స్థాయి",
+        rainfall: "వర్షపాతం (మి.మీ)",
+        cropButton: "సిఫార్సు పొందండి",
+        schemePlaceholder: "ఏదైనా పథకం గురించి అడగండి",
+        schemeButton: "సమాచారం పొందండి",
+        pestCropPlaceholder: "పంట పేరు",
+        pestAreaPlaceholder: "హెక్టార్లలో విస్తీర్ణం",
+        pestButton: "ప్రణాళిక పొందండి",
+        loading: "లోడ్ అవుతోంది...",
+        connectionError: "కనెక్షన్ సమస్య వచ్చింది. దయచేసి మళ్లీ ప్రయత్నించండి.",
+        genericError: "ఏదో తప్పు జరిగింది. దయచేసి మళ్లీ ప్రయత్నించండి.",
+        audioUnsupported: "మీ బ్రౌజర్ ఆడియోను సపోర్ట్ చేయడం లేదు."
+      },
+      "English": {
+        htmlLang: "en",
+        pageTitle: "AgriVoice Pro",
+        projectTitle: "AgriVoice Pro",
+        projectCaption: "AI-Powered Agricultural Assistant",
+        selectLanguage: "Select Language:",
+        weatherTab: "Weather",
+        cropTab: "Crop Recommendation",
+        schemeTab: "Schemes",
+        pestTab: "Pest Management",
+        weatherHeading: "Weather Forecast",
+        cropHeading: "Crop Recommendation",
+        schemeHeading: "Government Schemes",
+        pestHeading: "Pest Management",
+        weatherPlaceholder: "Enter village or city name",
+        weatherButton: "Get Weather",
+        nitrogen: "Nitrogen (N)",
+        phosphorus: "Phosphorus (P)",
+        potassium: "Potassium (K)",
+        temperature: "Temperature (°C)",
+        humidity: "Humidity (%)",
+        phLevel: "pH Level",
+        rainfall: "Rainfall (mm)",
+        cropButton: "Get Recommendation",
+        schemePlaceholder: "Ask about any scheme",
+        schemeButton: "Get Info",
+        pestCropPlaceholder: "Crop Name",
+        pestAreaPlaceholder: "Area in hectares",
+        pestButton: "Get Plan",
+        loading: "Loading...",
+        connectionError: "A connection issue occurred. Please try again.",
+        genericError: "Something went wrong. Please try again.",
+        audioUnsupported: "Your browser does not support the audio element."
+      },
+      "हिन्दी": {
+        htmlLang: "hi",
+        pageTitle: "एग्रीवॉइस प्रो",
+        projectTitle: "एग्रीवॉइस प्रो",
+        projectCaption: "एआई आधारित कृषि सहायक",
+        selectLanguage: "भाषा चुनें:",
+        weatherTab: "मौसम",
+        cropTab: "फसल सुझाव",
+        schemeTab: "योजनाएं",
+        pestTab: "कीट प्रबंधन",
+        weatherHeading: "मौसम पूर्वानुमान",
+        cropHeading: "फसल सिफारिश",
+        schemeHeading: "सरकारी योजनाएं",
+        pestHeading: "कीट प्रबंधन",
+        weatherPlaceholder: "गांव या शहर का नाम दर्ज करें",
+        weatherButton: "मौसम प्राप्त करें",
+        nitrogen: "नाइट्रोजन (N)",
+        phosphorus: "फॉस्फोरस (P)",
+        potassium: "पोटैशियम (K)",
+        temperature: "तापमान (°C)",
+        humidity: "आर्द्रता (%)",
+        phLevel: "pH स्तर",
+        rainfall: "वर्षा (मिमी)",
+        cropButton: "सिफारिश प्राप्त करें",
+        schemePlaceholder: "किसी भी योजना के बारे में पूछें",
+        schemeButton: "जानकारी प्राप्त करें",
+        pestCropPlaceholder: "फसल का नाम",
+        pestAreaPlaceholder: "हेक्टेयर में क्षेत्रफल",
+        pestButton: "योजना प्राप्त करें",
+        loading: "लोड हो रहा है...",
+        connectionError: "कनेक्शन समस्या हुई। कृपया फिर से प्रयास करें।",
+        genericError: "कुछ गलत हो गया। कृपया फिर से प्रयास करें।",
+        audioUnsupported: "आपका ब्राउज़र ऑडियो का समर्थन नहीं करता है।"
+      }
+    };
+
+    function getSelectedLang() {
+      return document.querySelector('input[name="lang"]:checked').value;
+    }
+
+    function t(key) {
+      const lang = getSelectedLang();
+      return (translations[lang] && translations[lang][key]) || translations["తెలుగు"][key] || key;
+    }
+
+    function updateStaticContent() {
+      const lang = getSelectedLang();
+      const currentTranslations = translations[lang] || translations["తెలుగు"];
+
+      document.documentElement.lang = currentTranslations.htmlLang;
+      document.title = currentTranslations.pageTitle;
+
+      document.querySelectorAll("[data-i18n]").forEach((element) => {
+        const key = element.dataset.i18n;
+        if (currentTranslations[key]) {
+          element.textContent = currentTranslations[key];
+        }
+      });
+
+      document.querySelectorAll("[data-i18n-placeholder]").forEach((element) => {
+        const key = element.dataset.i18nPlaceholder;
+        if (currentTranslations[key]) {
+          element.placeholder = currentTranslations[key];
+        }
+      });
+    }
+
+    function updateWeatherIcon(condition) {
+      const iconSpan = document.getElementById("weather-icon");
+      let icon = "☀️";
+      if (/thunder/i.test(condition)) icon = "⛈️";
+      else if (/rain|shower/i.test(condition)) icon = "🌧️";
+      else if (/cloud|overcast/i.test(condition)) icon = "☁️";
+      else if (/fog/i.test(condition)) icon = "🌫️";
+      else if (/sun|clear/i.test(condition)) icon = "☀️";
+      iconSpan.textContent = icon;
+    }
+
+    function setTextOutput(id, text) {
+      const node = document.getElementById(id);
+      node.textContent = text || "";
+      node.style.display = text ? "block" : "none";
+    }
+
+    function setAudio(id, audioData) {
+      const audio = document.getElementById(id);
+      if (!audioData) {
+        audio.pause();
+        audio.removeAttribute("src");
+        audio.style.display = "none";
+        audio.load();
+        return;
+      }
+
+      audio.src = `data:audio/mp3;base64,${audioData}`;
+      audio.style.display = "block";
+      audio.play().catch(() => {});
+    }
+
+    async function postJson(url, payload) {
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      let data = {};
+      try {
+        data = await response.json();
+      } catch (error) {
+        throw new Error("invalid-json");
+      }
+
+      if (!response.ok) {
+        throw new Error(data.error || t("connectionError"));
+      }
+
+      return data;
+    }
+
+    async function getWeather() {
+      const location = document.getElementById("weather_loc").value.trim();
+      setTextOutput("weather_output", t("loading"));
+      setAudio("weather_audio", null);
+
+      try {
+        const data = await postJson("/get_weather", { location, lang: getSelectedLang() });
+        setTextOutput("weather_output", data.report || data.error || t("genericError"));
+        updateWeatherIcon(data.report || "");
+        setAudio("weather_audio", data.audio);
+      } catch (error) {
+        setTextOutput("weather_output", error.message || t("connectionError"));
+      }
+    }
+
+    async function getCrop() {
+      setTextOutput("crop_output", t("loading"));
+      setAudio("crop_audio", null);
+
+      const payload = {
+        N: Number(document.getElementById("n").value),
+        P: Number(document.getElementById("p").value),
+        K: Number(document.getElementById("k").value),
+        temperature: Number(document.getElementById("temp").value),
+        humidity: Number(document.getElementById("hum").value),
+        ph: Number(document.getElementById("ph").value),
+        rainfall: Number(document.getElementById("rain").value),
+        lang: getSelectedLang()
+      };
+
+      try {
+        const data = await postJson("/crop_recommendation", payload);
+        setTextOutput("crop_output", data.recommendation || data.error || t("genericError"));
+        setAudio("crop_audio", data.audio);
+      } catch (error) {
+        setTextOutput("crop_output", error.message || t("connectionError"));
+      }
+    }
+
+    async function getScheme() {
+      const question = document.getElementById("scheme_q").value.trim();
+      setTextOutput("scheme_output", t("loading"));
+      setAudio("scheme_audio", null);
+
+      try {
+        const data = await postJson("/get_scheme", { question, lang: getSelectedLang() });
+        setTextOutput("scheme_output", data.answer || data.error || t("genericError"));
+        setAudio("scheme_audio", data.audio);
+      } catch (error) {
+        setTextOutput("scheme_output", error.message || t("connectionError"));
+      }
+    }
+
+    async function getPest() {
+      const crop = document.getElementById("pest_crop").value.trim();
+      const area = Number(document.getElementById("pest_area").value);
+      const output = document.getElementById("pest_output");
+      const audio = document.getElementById("pest_audio");
+
+      output.innerHTML = t("loading");
+      output.style.display = "block";
+      setAudio("pest_audio", null);
+
+      try {
+        const data = await postJson("/pest_management", { crop, area, lang: getSelectedLang() });
+
+        if (!data.results || !data.results.length) {
+          output.textContent = data.error || t("genericError");
+          return;
+        }
+
+        output.innerHTML = data.results.map((item) => `<p>${item.text}</p>`).join("");
+        const firstAudio = data.results.find((item) => item.audio);
+        if (firstAudio) {
+          audio.src = `data:audio/mp3;base64,${firstAudio.audio}`;
+          audio.style.display = "block";
+          audio.play().catch(() => {});
+        }
+      } catch (error) {
+        output.textContent = error.message || t("connectionError");
+      }
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((button) => {
+      button.addEventListener("click", function () {
+        document.querySelectorAll(".tab-btn").forEach((item) => item.classList.remove("active"));
+        this.classList.add("active");
+        document.querySelectorAll(".tab-content").forEach((content) => {
+          content.style.display = "none";
+        });
+        document.getElementById(this.dataset.tab).style.display = "block";
+      });
+    });
+
+    document.querySelectorAll('input[name="lang"]').forEach((radio) => {
+      radio.addEventListener("change", updateStaticContent);
+    });
+
+    updateStaticContent();
+  </script>
+</body>
+</html>
